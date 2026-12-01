@@ -15,6 +15,14 @@
     <p>Автор: {{ $blog->author?->name ?? 'Не вказано' }}</p>
     <p>Дата публікації: <time datetime="{{ $blog->dt_created->toIso8601String() }}">{{ $blog->dt_created->format('d.m.Y H:i') }}</time></p>
 
+    @if ($blog->filters->isNotEmpty())
+        <div class="blog-filter-tags" aria-label="Мітки новини">
+            @foreach ($blog->filters as $filter)
+                <span class="blog-filter-tag">{{ $filter->filter_name }}</span>
+            @endforeach
+        </div>
+    @endif
+
     @if ($content['description'] !== null && $content['description'] !== '')
         <p>{{ $content['description'] }}</p>
     @endif
@@ -23,6 +31,7 @@
 
     <p>
         <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
+        <a href="{{ route('blog.tags', ['blog' => $blog] + $queryParams) }}">Керувати мітками</a>
         <a href="{{ route('blog.index', $queryParams) }}">До списку новин</a>
     </p>
     <form method="POST" action="{{ route('blog.destroy', $blog) }}"

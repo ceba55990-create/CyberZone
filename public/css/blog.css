@@ -7,6 +7,73 @@
     text-underline-offset: 4px;
 }
 
+.blog-page .blog-filter-panel {
+    display: block;
+    margin: 24px 0;
+    padding: 20px;
+    border: 1px solid #303f5b;
+    border-radius: 12px;
+    background: #101827;
+}
+
+.blog-filter-panel h2 {
+    margin: 0 0 14px;
+    color: #ddd6fe;
+    font-size: 1rem;
+}
+
+.blog-filter-panel ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.blog-filter-panel li {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.blog-filter-panel a {
+    display: block;
+    padding: 10px 14px;
+    border: 1px solid #65558b;
+    border-radius: 8px;
+    background: #28213f;
+    text-decoration: none;
+}
+
+.blog-filter-panel a:hover {
+    background: #3a2c58;
+}
+
+.blog-filter-panel a[aria-current="true"] {
+    border-color: #8b5cf6;
+    background: #7c3aed;
+    color: #fff;
+}
+
+.blog-empty-state {
+    grid-column: 1 / -1;
+    padding: 24px;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    background: #101827;
+}
+
+.blog-empty-state h2 {
+    margin-top: 0;
+    color: #ddd6fe;
+    font-size: 1.2rem;
+    line-height: 1.5;
+}
+
+.blog-page .blog-filter-error {
+    color: #fb7185;
+}
+
 .blog-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

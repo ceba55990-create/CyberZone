@@ -12,6 +12,8 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        $this->withoutVite();
+
         config([
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',

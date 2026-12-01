@@ -1,0 +1,116 @@
+.blog-tags-page {
+    max-width: 1100px;
+}
+
+.blog-tags-page a {
+    color: #c4b5fd;
+    text-underline-offset: 3px;
+}
+
+.blog-duallist-field {
+    margin: 24px 0;
+}
+
+.blog-duallist-field > label {
+    display: block;
+    margin-bottom: 12px;
+}
+
+.blog-duallist-field > select {
+    width: 100%;
+    min-height: 240px;
+    background: #101827;
+    color: #fff;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container > div {
+    min-width: 0;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container label {
+    margin-bottom: 10px;
+    color: #ddd6fe;
+    font-weight: bold;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container .info {
+    margin: 8px 0;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container .filter,
+.blog-tags-page .bootstrap-duallistbox-container select {
+    padding: 12px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #101827;
+    color: #fff;
+    font: inherit;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container .filter {
+    height: auto;
+    margin: 10px 0;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container select {
+    margin-top: 8px;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container option {
+    padding: 8px;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container .btn {
+    flex: 1;
+    width: auto;
+    padding: 10px;
+    border: 1px solid #65558b;
+    border-radius: 6px;
+    background: #28213f;
+    color: #ede9fe;
+    font: inherit;
+    cursor: pointer;
+}
+
+.blog-tags-page .bootstrap-duallistbox-container .btn:hover {
+    background: #3a2c58;
+}
+
+.blog-tags-page input:focus-visible,
+.blog-tags-page select:focus-visible,
+.blog-tags-page button:focus-visible,
+.blog-tags-page a:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+.blog-duallist-field [role="alert"] {
+    color: #fb7185;
+}
+
+.blog-tags-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+
+@media (max-width: 650px) {
+    .blog-tags-page .bootstrap-duallistbox-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
