@@ -38,3 +38,24 @@
         <p id="category_id-error" role="alert">{{ $message }}</p>
     @enderror
 </div>
+
+@php($selectedFilters = old('filters', !$errors->any() && $blog->exists ? $blog->filters->modelKeys() : []))
+@php($selectedFilters = is_array($selectedFilters) ? array_map('strval', array_filter($selectedFilters, 'is_scalar')) : [])
+@php($filterErrors = array_merge($errors->get('filters'), ...array_values($errors->get('filters.*'))))
+<div class="blog-filter-field">
+    <label for="filters">Мітки</label>
+    <select id="filters" name="filters[]" multiple data-blog-filters
+            aria-invalid="{{ $filterErrors ? 'true' : 'false' }}"
+            @if ($filterErrors) aria-describedby="filters-error" @endif>
+        @foreach ($filters as $filter)
+            <option value="{{ $filter->getKey() }}" @selected(in_array((string) $filter->getKey(), $selectedFilters, true))>{{ $filter->filter_name }}</option>
+        @endforeach
+    </select>
+    @if ($filterErrors)
+        <div id="filters-error" role="alert">
+            @foreach (array_unique($filterErrors) as $message)
+                <p>{{ $message }}</p>
+            @endforeach
+        </div>
+    @endif
+</div>

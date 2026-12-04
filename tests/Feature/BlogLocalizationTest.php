@@ -25,6 +25,8 @@ class BlogLocalizationTest extends TestCase
             '2026_11_27_000000_create_category_table.php',
             '2026_11_27_000001_create_blog_table.php',
             '2026_11_27_000002_create_blog_translations_table.php',
+            '2026_12_01_000000_create_filter_table.php',
+            '2026_12_01_000001_create_blog_filter_table.php',
         ] as $migrationFile) {
             (require database_path('migrations/'.$migrationFile))->up();
         }
