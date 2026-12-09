@@ -6,6 +6,7 @@ use App\Http\Requests\BlogRequest;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Filter;
+use App\Queries\BlogFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,18 +40,36 @@ class BlogController extends Controller
         return view('blog.index', compact('blogs', 'lang', 'queryParams', 'filters', 'filterId', 'activeFilter'));
     }
 
-    public function admin(Request $request): View
+    public function admin(Request $request, BlogFilter $filter): View
     {
+        $input = $request->validate([
+            'title' => ['bail', 'nullable', 'string', 'max:200'],
+            'categoryName' => ['bail', 'nullable', 'string', 'max:100'],
+            'category_id' => ['bail', 'nullable', 'integer', 'exists:category,category_id'],
+            'filter_id' => ['bail', 'nullable', 'integer', 'exists:filter,filter_id'],
+        ], [
+            'title.string' => 'Назва новини має бути рядком.',
+            'title.max' => 'Назва новини не може містити більше 200 символів.',
+            'categoryName.string' => 'Назва категорії має бути рядком.',
+            'categoryName.max' => 'Назва категорії не може містити більше 100 символів.',
+            'category_id.integer' => 'Оберіть коректну категорію.',
+            'category_id.exists' => 'Обрана категорія не існує.',
+            'filter_id.integer' => 'Оберіть коректний тег.',
+            'filter_id.exists' => 'Обраний тег не існує.',
+        ]);
         $lang = $this->language($request);
         $queryParams = $this->languageQuery($request, $lang);
-        $blogs = Blog::with([
-            'category', 'author',
+        $languageParams = $request->query->has('lang') ? ['lang' => $lang] : [];
+        $sort = $filter->normalizeSort($request->query('sort'));
+        $categories = Category::orderBy('category_name')->orderBy('category_id')->get();
+        $filters = Filter::orderBy('filter_name')->orderBy('filter_id')->get();
+        $blogs = $filter->apply($input + ['sort' => $sort])->with([
+            'author',
             'translations' => fn ($query) => $query->where('locale', $lang),
         ])
-            ->latest('dt_created')->orderByDesc('blog_id')
             ->paginate(10)->withQueryString()->appends($queryParams);
 
-        return view('blog.admin', compact('blogs', 'lang', 'queryParams'));
+        return view('blog.admin', compact('blogs', 'lang', 'queryParams', 'languageParams', 'input', 'categories', 'filters', 'sort'));
     }
 
     public function create(): View

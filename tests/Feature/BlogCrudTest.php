@@ -215,7 +215,7 @@ class BlogCrudTest extends TestCase
             ->assertSee('href="'.route('blog.create').'"', false)
             ->assertSee('Made by Vsevolod Yaremich');
 
-        $this->assertSame(['№', 'Заголовок', 'Категорія', 'Дата', 'Дії'], $this->nodeTexts($response->getContent(), '//table[@class="blog-table"]/thead/tr/th'));
+        $this->assertSame(['№', 'Заголовок', 'Категорія', 'Теги', 'Дата ↓', 'Дії'], $this->nodeTexts($response->getContent(), '//table[@class="blog-table"]/thead/tr/th'));
         $this->assertSame(1, $this->document($response->getContent())->query('//footer')->length);
         $this->assertSame(0, $this->document($response->getContent())->query('//nav[@class="blog-pagination"]')->length);
     }
