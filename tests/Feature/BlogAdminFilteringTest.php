@@ -11,9 +11,9 @@ use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogAdminFilteringTest extends AuthenticatedTestCase
+class BlogAdminFilteringTest extends BlogAdminTestCase
 {
     private Category $hardware;
 
@@ -286,6 +286,8 @@ class BlogAdminFilteringTest extends AuthenticatedTestCase
     public function test_admin_eager_loads_all_page_relations_without_n_plus_one_queries(): void
     {
         $author = User::factory()->create();
+        // Warm authorization once so both measurements use the same cache state.
+        $this->get(route('blog.admin', ['lang' => 'en']))->assertOk();
         $counts = [];
         foreach (range(1, 2) as $size) {
             $blog = $this->blog('Новина '.$size, $this->hardware, [$this->gaming, $this->pc]);

@@ -15,6 +15,7 @@ class RegistrationTest extends BreezeTestCase
 
     public function test_new_users_can_register(): void
     {
+        $this->seed(\Database\Seeders\RbacSeeder::class);
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',

@@ -11,7 +11,9 @@
     <h1>Адміністрування новин</h1>
     @include('blog._language')
     <p>
+        @can('create', \App\Models\Blog::class)
         <a href="{{ route('blog.create') }}">Створити новину</a>
+        @endcan
         <a href="{{ route('blog.index', $queryParams) }}">Публічний список</a>
     </p>
 
@@ -101,13 +103,18 @@
                         <td>
                             <div class="blog-actions">
                                 <a href="{{ route('blog.show', ['blog' => $blog] + $queryParams) }}">Переглянути</a>
+                                @can('update', $blog)
                                 <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
+                                <a href="{{ route('blog.tags', ['blog' => $blog] + $queryParams) }}">Керувати мітками</a>
+                                @endcan
+                                @can('delete', $blog)
                                 <form method="POST" action="{{ route('blog.destroy', $blog) }}"
                                       onsubmit="return confirm('Видалити цю новину?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit">Видалити</button>
                                 </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

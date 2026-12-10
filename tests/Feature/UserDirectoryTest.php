@@ -11,9 +11,16 @@ use Tests\BreezeTestCase;
 
 class UserDirectoryTest extends BreezeTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RbacSeeder::class);
+    }
+
     public function test_users_are_sorted_paginated_and_numbered_continuously(): void
     {
         $member = User::factory()->create(['name' => 'ZZZ Signed In', 'created_at' => '2026-12-01 12:00:00']);
+        $member->assignRole('admin');
         for ($number = 16; $number >= 1; $number--) {
             User::factory()->create(['name' => sprintf('User %02d', $number), 'created_at' => '2026-12-01 12:00:00']);
         }
@@ -33,6 +40,7 @@ class UserDirectoryTest extends BreezeTestCase
     public function test_directory_selects_only_public_fields_and_escapes_names(): void
     {
         $member = User::factory()->create(['name' => '<script>alert("directory")</script>', 'email' => 'private@example.test', 'remember_token' => 'private-remember-secret']);
+        $member->assignRole('admin');
         $response = $this->actingAs($member)->get('/users')->assertOk()
             ->assertSee($member->name)->assertDontSee($member->name, false)
             ->assertDontSee($member->email)->assertDontSee($member->password)
@@ -40,8 +48,9 @@ class UserDirectoryTest extends BreezeTestCase
             ->assertSee('Дата реєстрації');
 
         $this->assertSame(['id', 'name', 'created_at'], array_keys($response->viewData('users')->first()->getAttributes()));
-        $this->assertFalse(Route::has('users.edit'));
-        $this->assertFalse(Route::has('users.destroy'));
+        $this->assertTrue(Route::has('users.edit'));
+        $this->assertTrue(Route::has('users.update'));
+        $this->assertTrue(Route::has('users.destroy'));
         $this->post('/users', ['name' => 'Unauthorized modification'])->assertMethodNotAllowed();
         $this->assertSame($member->name, $member->fresh()->name);
     }
@@ -49,6 +58,7 @@ class UserDirectoryTest extends BreezeTestCase
     public function test_equal_names_have_stable_order_and_missing_dates_are_supported(): void
     {
         $first = User::factory()->create(['name' => 'Same name']);
+        $first->assignRole('admin');
         $second = User::factory()->create(['name' => 'Same name']);
         \Illuminate\Support\Facades\DB::table('users')->where('id', $second->id)->update(['created_at' => null]);
 

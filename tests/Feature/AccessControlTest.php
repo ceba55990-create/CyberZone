@@ -7,6 +7,7 @@ use App\Models\Computer;
 use App\Models\Country;
 use App\Models\Filter;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\BreezeTestCase;
@@ -23,6 +24,8 @@ class AccessControlTest extends BreezeTestCase
     {
         parent::setUp();
 
+        $this->seed(RbacSeeder::class);
+
         foreach ([
             '2026_11_27_000000_create_category_table.php',
             '2026_11_27_000001_create_blog_table.php',
@@ -34,6 +37,7 @@ class AccessControlTest extends BreezeTestCase
         }
 
         $this->member = User::factory()->create(['name' => 'Signed In Member']);
+        $this->member->assignRole('admin');
         $this->blog = Blog::create(['title' => 'Public CyberZone news']);
         $this->filter = Filter::create(['filter_name' => 'CyberZone tag']);
         $this->computer = Computer::create($this->computerData('Public PC'));
@@ -76,7 +80,7 @@ class AccessControlTest extends BreezeTestCase
     }
 
     #[DataProvider('protectedEndpoints')]
-    public function test_authenticated_users_can_access_protected_operations(string $method, string $uri): void
+    public function test_authenticated_admin_can_access_protected_operations(string $method, string $uri): void
     {
         $this->actingAs($this->member);
         $response = $method === 'get'
@@ -172,7 +176,7 @@ class AccessControlTest extends BreezeTestCase
     }
 
     #[DataProvider('resourcePages')]
-    public function test_administrative_buttons_are_hidden_from_guests_and_shown_to_members(string $resource, string $parameter): void
+    public function test_administrative_buttons_are_hidden_from_guests_and_shown_to_admin(string $resource, string $parameter): void
     {
         $model = $this->{$parameter};
         $index = $this->get(route($resource.'.index'))->assertOk();

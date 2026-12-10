@@ -10,6 +10,7 @@ use App\Queries\BlogFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class BlogController extends Controller
@@ -42,6 +43,8 @@ class BlogController extends Controller
 
     public function admin(Request $request, BlogFilter $filter): View
     {
+        Gate::authorize('viewAny', Blog::class);
+
         $input = $request->validate([
             'title' => ['bail', 'nullable', 'string', 'max:200'],
             'categoryName' => ['bail', 'nullable', 'string', 'max:100'],
@@ -74,6 +77,8 @@ class BlogController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Blog::class);
+
         $blog = new Blog;
         $categories = Category::orderBy('category_name')->get();
         $filters = Filter::orderBy('filter_name')->orderBy('filter_id')->get();
@@ -83,6 +88,8 @@ class BlogController extends Controller
 
     public function store(BlogRequest $request): RedirectResponse
     {
+        Gate::authorize('create', Blog::class);
+
         $blog = DB::transaction(function () use ($request) {
             $blog = Blog::create($request->safe()->except(['filters', 'user_id']) + ['user_id' => $request->user()->getAuthIdentifier()]);
             $blog->filters()->sync($request->validated('filters', []));
@@ -108,6 +115,8 @@ class BlogController extends Controller
 
     public function edit(Blog $blog): View
     {
+        Gate::authorize('update', $blog);
+
         $categories = Category::orderBy('category_name')->get();
         $filters = Filter::orderBy('filter_name')->orderBy('filter_id')->get();
         $blog->load('filters');
@@ -117,6 +126,8 @@ class BlogController extends Controller
 
     public function update(BlogRequest $request, Blog $blog): RedirectResponse
     {
+        Gate::authorize('update', $blog);
+
         DB::transaction(function () use ($request, $blog) {
             $blog->update($request->safe()->except(['filters', 'user_id']));
             $blog->filters()->sync($request->validated('filters', []));
@@ -127,6 +138,8 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog): RedirectResponse
     {
+        Gate::authorize('delete', $blog);
+
         $blog->delete();
 
         return redirect()->route('blog.index')->with('success', 'Новину видалено.');
@@ -134,6 +147,8 @@ class BlogController extends Controller
 
     public function tags(Request $request, Blog $blog): View
     {
+        Gate::authorize('update', $blog);
+
         $lang = $this->language($request);
         $queryParams = $this->languageQuery($request, $lang);
         $filters = Filter::orderBy('filter_name')->orderBy('filter_id')->get();
@@ -149,6 +164,8 @@ class BlogController extends Controller
 
     public function tagsStore(Request $request, Blog $blog): RedirectResponse
     {
+        Gate::authorize('update', $blog);
+
         $validated = $request->validate([
             'filters' => ['array'],
             'filters.*' => ['bail', 'required', 'integer', 'distinct', 'exists:filter,filter_id'],

@@ -205,7 +205,10 @@ class BlogFilterTest extends TestCase
     {
         $files = array_map('basename', glob(database_path('migrations/*.php')));
         sort($files);
-        $this->assertSame([self::FILTER_MIGRATION, self::PIVOT_MIGRATION], array_slice($files, -2));
+        $this->assertSame(
+            [self::FILTER_MIGRATION, self::PIVOT_MIGRATION],
+            array_slice($files, array_search(self::FILTER_MIGRATION, $files, true), 2),
+        );
         $this->assertLessThan(
             array_search(self::FILTER_MIGRATION, $files, true),
             array_search('2026_11_27_000002_create_blog_translations_table.php', $files, true),

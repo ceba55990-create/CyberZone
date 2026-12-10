@@ -10,9 +10,9 @@ use DOMXPath;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogDualListboxTest extends AuthenticatedTestCase
+class BlogDualListboxTest extends BlogAdminTestCase
 {
     private Blog $blog;
 

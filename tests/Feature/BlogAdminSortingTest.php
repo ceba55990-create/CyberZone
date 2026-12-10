@@ -10,9 +10,9 @@ use App\Queries\BlogFilter;
 use DOMDocument;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogAdminSortingTest extends AuthenticatedTestCase
+class BlogAdminSortingTest extends BlogAdminTestCase
 {
     private Category $alpha;
 

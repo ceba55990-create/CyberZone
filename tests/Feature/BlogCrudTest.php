@@ -10,9 +10,9 @@ use DOMXPath;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogCrudTest extends AuthenticatedTestCase
+class BlogCrudTest extends BlogAdminTestCase
 {
     private Category $category;
 

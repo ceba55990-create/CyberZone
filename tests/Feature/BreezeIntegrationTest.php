@@ -29,6 +29,8 @@ class BreezeIntegrationTest extends BreezeTestCase
     {
         $this->createNewsTables();
         $user = User::factory()->create(['name' => 'CyberZone Member']);
+        $this->seed(\Database\Seeders\RbacSeeder::class);
+        $user->assignRole('author');
 
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()

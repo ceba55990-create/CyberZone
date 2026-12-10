@@ -15,6 +15,8 @@ class ComputerCrudTest extends AuthenticatedTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seed(\Database\Seeders\RbacSeeder::class);
+        auth()->user()->assignRole('admin');
 
         $this->seed(ComputerSeeder::class);
     }

@@ -18,18 +18,18 @@
         <div><dt>Статус</dt><dd><span class="computer-status computer-status-{{ $computer->status }}">{{ \App\Models\Computer::STATUSES[$computer->status] ?? $computer->status }}</span></dd></div>
     </dl>
     <div class="computer-actions">
-        @auth
+        @role('admin')
         <a class="site-button" href="{{ route('computers.edit', $computer) }}">Редагувати</a>
-        @endauth
+        @endrole
         <a class="site-button computer-button-secondary" href="{{ route('computers.index') }}">До списку</a>
-        @auth
+        @role('admin')
         <form method="POST" action="{{ route('computers.destroy', $computer) }}"
               onsubmit="return confirm('Видалити цей ПК?')">
             @csrf
             @method('DELETE')
             <button class="site-button computer-button-danger" type="submit">Видалити</button>
         </form>
-        @endauth
+        @endrole
     </div>
 </section>
 @endsection
