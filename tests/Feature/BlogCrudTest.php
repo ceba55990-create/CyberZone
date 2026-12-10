@@ -10,9 +10,9 @@ use DOMXPath;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\AuthenticatedTestCase;
 
-class BlogCrudTest extends TestCase
+class BlogCrudTest extends AuthenticatedTestCase
 {
     private Category $category;
 
@@ -22,7 +22,6 @@ class BlogCrudTest extends TestCase
 
         // Tests\TestCase guards the connection as SQLite :memory: before these migrations run.
         foreach ([
-            '0001_01_01_000000_create_users_table.php',
             '2026_11_27_000000_create_category_table.php',
             '2026_11_27_000001_create_blog_table.php',
             '2026_11_27_000002_create_blog_translations_table.php',
@@ -177,7 +176,7 @@ class BlogCrudTest extends TestCase
         }
 
         if ($route === 'blog.index') {
-            $response->assertSee('Автор: Автор CyberZone')->assertSee('Автор: Не вказано')
+            $response->assertSee('Автор: Автор CyberZone')->assertSee('Автор не вказаний')
                 ->assertSee($blog->description);
         }
     }
@@ -215,7 +214,7 @@ class BlogCrudTest extends TestCase
             ->assertSee('href="'.route('blog.create').'"', false)
             ->assertSee('Made by Vsevolod Yaremich');
 
-        $this->assertSame(['№', 'Заголовок', 'Категорія', 'Теги', 'Дата ↓', 'Дії'], $this->nodeTexts($response->getContent(), '//table[@class="blog-table"]/thead/tr/th'));
+        $this->assertSame(['№', 'Заголовок', 'Категорія', 'Теги', 'Дата ↓', 'Автор', 'Дії'], $this->nodeTexts($response->getContent(), '//table[@class="blog-table"]/thead/tr/th'));
         $this->assertSame(1, $this->document($response->getContent())->query('//footer')->length);
         $this->assertSame(0, $this->document($response->getContent())->query('//nav[@class="blog-pagination"]')->length);
     }
@@ -256,9 +255,9 @@ class BlogCrudTest extends TestCase
         $blog = Blog::where('title', $data['title'])->firstOrFail();
         $response->assertRedirectToRoute('blog.show', $blog);
         $this->assertNotSame(999999, $blog->getKey());
-        $this->assertNull($blog->user_id);
+        $this->assertSame(auth()->id(), $blog->user_id);
         $this->assertNotSame('2000-01-01 00:00:00', $blog->dt_created->toDateTimeString());
-        $this->assertDatabaseHas('blog', $data + ['blog_id' => $blog->getKey(), 'user_id' => null]);
+        $this->assertDatabaseHas('blog', $data + ['blog_id' => $blog->getKey(), 'user_id' => auth()->id()]);
         $this->assertDatabaseCount('blog', 1);
         $this->get(route('blog.show', $blog))->assertOk()->assertSee('Новину створено.');
     }
@@ -271,9 +270,9 @@ class BlogCrudTest extends TestCase
         $blog = Blog::firstOrFail();
         $this->assertDatabaseHas('blog', [
             'blog_id' => $blog->getKey(), 'description' => null, 'text' => null,
-            'category_id' => null, 'user_id' => null,
+            'category_id' => null, 'user_id' => auth()->id(),
         ]);
-        $this->get(route('blog.show', $blog))->assertOk()->assertSee('Без категорії')->assertSee('Не вказано');
+        $this->get(route('blog.show', $blog))->assertOk()->assertSee('Без категорії')->assertSee(auth()->user()->name);
     }
 
     public function test_show_displays_category_date_full_text_and_a_nullable_author(): void
@@ -283,7 +282,7 @@ class BlogCrudTest extends TestCase
         $this->get(route('blog.show', $blog))->assertOk()->assertViewIs('blog.show')
             ->assertViewHas('blog', fn (Blog $record) => $record->getKey() === $blog->getKey())
             ->assertSee($blog->title)->assertSee($blog->description)->assertSee($blog->text)
-            ->assertSee('Категорія: Новини')->assertSee('Автор: Не вказано')
+            ->assertSee('Категорія: Новини')->assertSee('Автор не вказаний')
             ->assertSee($blog->dt_created->format('d.m.Y H:i'))
             ->assertSee('href="'.route('blog.edit', $blog).'"', false)
             ->assertSee('action="'.route('blog.destroy', $blog).'"', false)

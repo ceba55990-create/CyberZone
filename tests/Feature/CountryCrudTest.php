@@ -8,9 +8,9 @@ use DOMDocument;
 use DOMXPath;
 use Illuminate\Pagination\LengthAwarePaginator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\AuthenticatedTestCase;
 
-class CountryCrudTest extends TestCase
+class CountryCrudTest extends AuthenticatedTestCase
 {
     protected function setUp(): void
     {

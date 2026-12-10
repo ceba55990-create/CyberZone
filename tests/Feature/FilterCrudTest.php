@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use Tests\AuthenticatedTestCase;
 
-class FilterCrudTest extends TestCase
+class FilterCrudTest extends AuthenticatedTestCase
 {
     protected function setUp(): void
     {
@@ -22,7 +22,6 @@ class FilterCrudTest extends TestCase
         // Tests\TestCase guards SQLite :memory: before any migration or fixture writes.
         Schema::enableForeignKeyConstraints();
         foreach ([
-            '0001_01_01_000000_create_users_table.php',
             '2026_11_27_000000_create_category_table.php',
             '2026_11_27_000001_create_blog_table.php',
             '2026_11_27_000002_create_blog_translations_table.php',

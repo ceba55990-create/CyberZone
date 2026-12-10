@@ -12,7 +12,7 @@
     @endif
 
     <p>Категорія: {{ $blog->category?->category_name ?? 'Без категорії' }}</p>
-    <p>Автор: {{ $blog->author?->name ?? 'Не вказано' }}</p>
+    <p>{{ $blog->author ? __('Author', [], $lang).': '.$blog->author->name : __('Author not specified', [], $lang) }}</p>
     <p>Дата публікації: <time datetime="{{ $blog->dt_created->toIso8601String() }}">{{ $blog->dt_created->format('d.m.Y H:i') }}</time></p>
 
     @if ($blog->filters->isNotEmpty())
@@ -30,15 +30,21 @@
     <div>{!! nl2br(e($content['text'] ?? '')) !!}</div>
 
     <p>
+        @auth
         <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
+        @endauth
+        @auth
         <a href="{{ route('blog.tags', ['blog' => $blog] + $queryParams) }}">Керувати мітками</a>
+        @endauth
         <a href="{{ route('blog.index', $queryParams) }}">До списку новин</a>
     </p>
+    @auth
     <form method="POST" action="{{ route('blog.destroy', $blog) }}"
           onsubmit="return confirm('Видалити цю новину?')">
         @csrf
         @method('DELETE')
         <button type="submit">Видалити</button>
     </form>
+    @endauth
 </section>
 @endsection

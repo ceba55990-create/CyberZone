@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Loaded only by the Breeze layouts; CyberZone keeps its existing styles. */
+@plugin '@tailwindcss/forms';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../**/*.blade.php";
@@ -7,6 +10,37 @@
 @source "../**/*.vue";
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --color-cyber-bg: #0f1729;
+    --color-cyber-nav: #101827;
+    --color-cyber-card: #19233a;
+    --color-cyber-border: #30334f;
+    --color-cyber-accent: #7c3aed;
+    --color-cyber-accent-hover: #6d28d9;
+    --color-cyber-heading: #c4b5fd;
+    --color-cyber-text: #f8fafc;
+    --color-cyber-muted: #cbd5e1;
+    --color-cyber-subtle: #94a3b8;
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* These rules belong to Breeze; the original CyberZone layout is unchanged. */
+@layer base {
+    .breeze-ui {
+        color-scheme: dark;
+        background: var(--color-cyber-bg);
+        color: var(--color-cyber-text);
+        overflow-wrap: anywhere;
+    }
+
+    .breeze-ui button:not(:disabled),
+    .breeze-ui [type='checkbox']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Keep keyboard focus visible even on controls with focus:outline-none. */
+.breeze-ui :is(button, a, input):focus-visible {
+    outline: 2px solid var(--color-cyber-heading);
+    outline-offset: 3px;
 }

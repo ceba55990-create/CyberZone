@@ -151,6 +151,17 @@ class Lab2Test extends TestCase
 
     public function test_all_navigation_links_resolve_and_homepage_anchors_exist(): void
     {
+        // The public menu now includes news, which reads these isolated tables.
+        foreach ([
+            '2026_11_27_000000_create_category_table.php',
+            '2026_11_27_000001_create_blog_table.php',
+            '2026_11_27_000002_create_blog_translations_table.php',
+            '2026_12_01_000000_create_filter_table.php',
+            '2026_12_01_000001_create_blog_filter_table.php',
+        ] as $migrationFile) {
+            (require database_path('migrations/'.$migrationFile))->up();
+        }
+
         $response = $this->get(route('home'))->assertOk();
         $document = new DOMDocument;
         $previous = libxml_use_internal_errors(true);

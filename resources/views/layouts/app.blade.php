@@ -58,6 +58,50 @@
             color: #a78bfa;
         }
 
+        .nav-account {
+            position: relative;
+            overflow-wrap: anywhere;
+            max-width: 260px;
+        }
+
+        .nav-account summary {
+            color: #c4b5fd;
+            cursor: pointer;
+        }
+
+        .nav-account-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 12px);
+            z-index: 50;
+            width: min(260px, calc(100vw - 40px));
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #19233a;
+            border: 1px solid #30334f;
+            border-radius: 8px;
+        }
+
+        .nav-logout {
+            padding: 0;
+            background: transparent;
+            border: 0;
+            color: #cbd5e1;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .nav-logout:hover {
+            color: #a78bfa;
+        }
+
+        .nav-links :is(a, summary, button):focus-visible {
+            outline: 2px solid #c4b5fd;
+            outline-offset: 4px;
+        }
+
         main {
             flex: 1;
         }
@@ -176,6 +220,18 @@
                 gap: 15px;
             }
 
+            .nav-account {
+                width: 100%;
+                max-width: none;
+                text-align: center;
+            }
+
+            .nav-account-menu {
+                position: static;
+                width: 100%;
+                margin-top: 12px;
+            }
+
             .footer-columns {
                 grid-template-columns: 1fr;
             }
@@ -200,6 +256,30 @@
             <a href="{{ route('entry.form') }}">Форма</a>
             <a href="{{ route('country.index') }}">Країни</a>
             <a href="{{ route('contact.index') }}">Контакти</a>
+            <a href="{{ route('blog.index') }}">Новини</a>
+
+            @guest
+                <a href="{{ route('login') }}">Вхід</a>
+                <a href="{{ route('register') }}">Реєстрація</a>
+            @endguest
+
+            @auth
+                <details class="nav-account">
+                    <summary>{{ auth()->user()->name }}</summary>
+                    <div class="nav-account-menu">
+                        <a href="{{ route('dashboard') }}">Особистий кабінет</a>
+                        <a href="{{ route('profile.edit') }}">Профіль</a>
+                        <a href="{{ route('blog.admin') }}">Адміністрування новин</a>
+                        <a href="{{ route('filters.index') }}">Керування мітками</a>
+                        <a href="{{ route('stats.pages') }}">Статистика</a>
+                        <a href="{{ route('users.index') }}">Користувачі</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="nav-logout" type="submit">Вихід</button>
+                        </form>
+                    </div>
+                </details>
+            @endauth
         </div>
     </nav>
 

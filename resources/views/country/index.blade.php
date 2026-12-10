@@ -10,7 +10,9 @@
 <section class="site-page country-page">
     <div class="country-header">
         <h1>Довідник країн</h1>
+        @auth
         <a class="site-button" href="{{ route('country.create') }}">Додати країну</a>
+        @endauth
     </div>
 
     @if (session('success'))
@@ -40,7 +42,9 @@
                         <td>
                             <div class="country-row-actions">
                                 <a href="{{ route('country.show', $country) }}">Переглянути</a>
+                                @auth
                                 <a href="{{ route('country.edit', $country) }}">Редагувати</a>
+                                @endauth
                             </div>
                         </td>
                     </tr>
