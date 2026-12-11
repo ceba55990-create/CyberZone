@@ -12,9 +12,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogTagFilteringTest extends AuthenticatedTestCase
+class BlogTagFilteringTest extends BlogAdminTestCase
 {
     private Category $category;
 
@@ -215,6 +215,8 @@ class BlogTagFilteringTest extends AuthenticatedTestCase
     public function test_eager_loading_query_count_does_not_grow_with_the_number_of_cards(): void
     {
         $this->blog(42, [73]);
+        // Exclude first-use authorization loading from both list measurements.
+        $this->get(route('blog.index', ['filter' => 73, 'lang' => 'en']))->assertOk();
         DB::enableQueryLog();
         try {
             DB::flushQueryLog();

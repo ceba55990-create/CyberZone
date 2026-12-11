@@ -15,9 +15,11 @@
                     <x-nav-link :href="route('home')">
                         {{ __('Home') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                    @hasanyrole('author|admin')
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'cabinet')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @endhasanyrole
                 </div>
             </div>
 
@@ -37,6 +39,16 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        @can('viewAny', \App\Models\Blog::class)
+                        <x-dropdown-link :href="route('blog.admin')">{{ __('News administration') }}</x-dropdown-link>
+                        @endcan
+                        @role('admin')
+                        <x-dropdown-link :href="route('filters.index')">{{ __('Tag management') }}</x-dropdown-link>
+                        <x-dropdown-link :href="route('users.index')">{{ __('Users') }}</x-dropdown-link>
+                        @endrole
+                        @can('viewStats')
+                        <x-dropdown-link :href="route('stats.pages')">{{ __('Statistics') }}</x-dropdown-link>
+                        @endcan
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
@@ -73,9 +85,11 @@
             <x-responsive-nav-link :href="route('home')">
                 {{ __('Home') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+            @hasanyrole('author|admin')
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'cabinet')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @endhasanyrole
         </div>
 
         <!-- Responsive Settings Options -->
@@ -86,6 +100,16 @@
             </div>
 
             <div class="mt-3 space-y-1">
+                @can('viewAny', \App\Models\Blog::class)
+                <x-responsive-nav-link :href="route('blog.admin')">{{ __('News administration') }}</x-responsive-nav-link>
+                @endcan
+                @role('admin')
+                <x-responsive-nav-link :href="route('filters.index')">{{ __('Tag management') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('users.index')">{{ __('Users') }}</x-responsive-nav-link>
+                @endrole
+                @can('viewStats')
+                <x-responsive-nav-link :href="route('stats.pages')">{{ __('Statistics') }}</x-responsive-nav-link>
+                @endcan
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>

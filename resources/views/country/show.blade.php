@@ -22,18 +22,18 @@
     </dl>
 
     <div class="country-actions">
-        @auth
+        @role('admin')
         <a class="site-button" href="{{ route('country.edit', $country) }}">Редагувати</a>
-        @endauth
+        @endrole
         <a class="site-button country-button-secondary" href="{{ route('country.index') }}">До списку</a>
-        @auth
+        @role('admin')
         <form method="POST" action="{{ route('country.destroy', $country) }}"
               onsubmit="return confirm('Видалити цю країну?')">
             @csrf
             @method('DELETE')
             <button class="site-button country-button-danger" type="submit">Видалити</button>
         </form>
-        @endauth
+        @endrole
     </div>
 </section>
 @endsection

@@ -40,15 +40,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/blog/{blog}/tags', [BlogController::class, 'tagsStore'])->name('blog.tags.store');
 
     Route::resource('blog', BlogController::class)->except(['index', 'show']);
-    Route::resource('computers', ComputerController::class)->except(['index', 'show']);
-    Route::resource('country', CountryController::class)->except(['index', 'show']);
-    Route::resource('filters', FilterController::class)->except(['show']);
+    Route::resource('computers', ComputerController::class)->except(['index', 'show'])->middleware('role:admin');
+    Route::resource('country', CountryController::class)->except(['index', 'show'])->middleware('role:admin');
+    Route::resource('filters', FilterController::class)->except(['show'])->middleware('role:admin');
 
-    Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
-    Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
-    Route::get('/stats/filters', [StatsController::class, 'filters'])->name('stats.filters');
+    Route::get('/stats', [StatsController::class, 'pages'])->middleware('can:viewStats')->name('stats.pages');
+    Route::get('/stats/detail', [StatsController::class, 'detail'])->middleware('can:viewStats')->name('stats.detail');
+    Route::get('/stats/filters', [StatsController::class, 'filters'])->middleware('can:viewStats')->name('stats.filters');
 
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
 });
 
 Route::resource('blog', BlogController::class)->only(['index', 'show']);
@@ -57,6 +62,9 @@ Route::resource('country', CountryController::class)->only(['index', 'show']);
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/cabinet', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])->name('cabinet');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

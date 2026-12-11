@@ -73,5 +73,13 @@
     "Next": "Далі",
     "Go to page :page": "Перейти на сторінку :page",
     "Author": "Автор",
-    "Author not specified": "Автор не вказаний"
+    "Author not specified": "Автор не вказаний",
+    "Role": "Роль",
+    "Administrator": "Адміністратор",
+    "News total: :count": "Усього новин: :count",
+    "Authors total: :count": "Кількість авторів: :count",
+    "News administration": "Адміністрування новин",
+    "Users": "Користувачі",
+    "Statistics": "Статистика",
+    "Tag management": "Керування мітками"
 }

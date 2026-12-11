@@ -12,10 +12,26 @@
             <section class="bg-cyber-card border border-cyber-border rounded-xl p-6 text-cyber-text">
                 <h2 class="text-xl font-semibold text-cyber-heading">{{ __('Welcome, :name!', ['name' => auth()->user()->name]) }}</h2>
                 <p class="mt-2 text-cyber-muted">{{ __("You're logged in!") }}</p>
+                <p class="mt-2">{{ __('Role') }}: {{ $isAdmin ? __('Administrator') : __('Author') }}</p>
+                @if ($isAdmin)
+                <p class="mt-4">{{ __('News total: :count', ['count' => $newsCount]) }}</p>
+                <p class="mt-2">{{ __('Authors total: :count', ['count' => $authorCount]) }}</p>
+                <div class="mt-4 flex flex-wrap gap-4">
+                    <a class="text-cyber-heading underline" href="{{ route('blog.admin') }}">{{ __('News administration') }}</a>
+                    <a class="text-cyber-heading underline" href="{{ route('users.index') }}">{{ __('Users') }}</a>
+                    @can('viewStats')
+                    <a class="text-cyber-heading underline" href="{{ route('stats.pages') }}">{{ __('Statistics') }}</a>
+                    @endcan
+                </div>
+                @else
                 <p class="mt-4">{{ __('Your news total: :count', ['count' => $newsCount]) }}</p>
+                @endif
+                @can('create', \App\Models\Blog::class)
                 <a href="{{ route('blog.create') }}" class="inline-flex mt-4 px-4 py-2 rounded-md bg-cyber-accent text-white hover:bg-cyber-accent-hover">{{ __('Create news') }}</a>
+                @endcan
             </section>
 
+            @if (! $isAdmin)
             <section class="bg-cyber-card border border-cyber-border rounded-xl p-6" aria-labelledby="my-news-heading">
                 <h2 id="my-news-heading" class="text-xl font-semibold text-cyber-heading">{{ __('My news') }}</h2>
                 <div class="mt-6 space-y-4">
@@ -29,19 +45,22 @@
                             </dl>
                             <div class="mt-4 flex flex-wrap gap-4">
                                 <a class="text-cyber-heading underline underline-offset-4 hover:text-white" href="{{ route('blog.show', ['blog' => $blog, 'lang' => $lang]) }}">{{ __('View') }}</a>
+                                @can('update', $blog)
                                 <a class="text-cyber-heading underline underline-offset-4 hover:text-white" href="{{ route('blog.edit', ['blog' => $blog, 'lang' => $lang]) }}">{{ __('Edit') }}</a>
+                                @endcan
                             </div>
                         </article>
                     @empty
                         <p class="text-cyber-muted" role="status">{{ $newsCount > 0 ? __('No news on this page.') : __("You haven't created any news yet.") }}</p>
                         @if ($newsCount > 0)
-                            <a class="text-cyber-heading underline" href="{{ route('dashboard', request()->except('page')) }}">{{ __('Back to the first page') }}</a>
+                            <a class="text-cyber-heading underline" href="{{ route(request()->route()->getName(), request()->except('page')) }}">{{ __('Back to the first page') }}</a>
                         @endif
                     @endforelse
                 </div>
 
                 {{ $blogs->links('dashboard._pagination') }}
             </section>
+            @endif
         </div>
     </div>
 </x-app-layout>

@@ -267,12 +267,20 @@
                 <details class="nav-account">
                     <summary>{{ auth()->user()->name }}</summary>
                     <div class="nav-account-menu">
+                        @hasanyrole('author|admin')
                         <a href="{{ route('dashboard') }}">Особистий кабінет</a>
+                        @endhasanyrole
                         <a href="{{ route('profile.edit') }}">Профіль</a>
+                        @can('viewAny', \App\Models\Blog::class)
                         <a href="{{ route('blog.admin') }}">Адміністрування новин</a>
+                        @endcan
+                        @role('admin')
                         <a href="{{ route('filters.index') }}">Керування мітками</a>
-                        <a href="{{ route('stats.pages') }}">Статистика</a>
                         <a href="{{ route('users.index') }}">Користувачі</a>
+                        @endrole
+                        @can('viewStats')
+                        <a href="{{ route('stats.pages') }}">Статистика</a>
+                        @endcan
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button class="nav-logout" type="submit">Вихід</button>

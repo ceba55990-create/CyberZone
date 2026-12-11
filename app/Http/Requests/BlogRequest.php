@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Blog;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class BlogRequest extends FormRequest
 {
@@ -13,6 +15,10 @@ class BlogRequest extends FormRequest
 
     public function authorize(): bool
     {
+        // FormRequest validation runs before the controller; deny access first.
+        $blog = $this->route('blog');
+        Gate::authorize($blog instanceof Blog ? 'update' : 'create', $blog ?? Blog::class);
+
         return true;
     }
 

@@ -18,6 +18,8 @@ class FilterCrudTest extends AuthenticatedTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seed(\Database\Seeders\RbacSeeder::class);
+        auth()->user()->assignRole('admin');
 
         // Tests\TestCase guards SQLite :memory: before any migration or fixture writes.
         Schema::enableForeignKeyConstraints();
@@ -133,6 +135,8 @@ class FilterCrudTest extends AuthenticatedTestCase
         $filter = Filter::create(['filter_name' => 'Topic 01']);
         $blog = Blog::create(['title' => 'Новина CyberZone']);
         $filter->blogs()->attach($blog->getKey());
+        // The shared menu checks BlogPolicy; warm its authorization cache first.
+        $this->get(route('filters.index'))->assertOk();
         DB::enableQueryLog();
         try {
             foreach ([1, 10] as $total) {

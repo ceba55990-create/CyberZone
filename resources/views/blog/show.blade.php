@@ -30,21 +30,19 @@
     <div>{!! nl2br(e($content['text'] ?? '')) !!}</div>
 
     <p>
-        @auth
+        @can('update', $blog)
         <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
-        @endauth
-        @auth
         <a href="{{ route('blog.tags', ['blog' => $blog] + $queryParams) }}">Керувати мітками</a>
-        @endauth
+        @endcan
         <a href="{{ route('blog.index', $queryParams) }}">До списку новин</a>
     </p>
-    @auth
+    @can('delete', $blog)
     <form method="POST" action="{{ route('blog.destroy', $blog) }}"
           onsubmit="return confirm('Видалити цю новину?')">
         @csrf
         @method('DELETE')
         <button type="submit">Видалити</button>
     </form>
-    @endauth
+    @endcan
 </section>
 @endsection

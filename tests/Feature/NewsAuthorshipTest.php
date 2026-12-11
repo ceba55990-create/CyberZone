@@ -6,6 +6,7 @@ use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Filter;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,11 +22,14 @@ class NewsAuthorshipTest extends BreezeTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seed(RbacSeeder::class);
         $this->createNewsTables();
         Schema::enableForeignKeyConstraints();
 
         $this->member = User::factory()->create(['name' => 'CyberZone Member']);
         $this->other = User::factory()->create(['name' => 'Other Author', 'email' => 'private-author@example.test', 'remember_token' => 'private-author-token']);
+        $this->member->assignRole('author');
+        $this->other->assignRole('author');
         $this->category = Category::create(['category_name' => 'CyberZone category']);
         $this->filter = Filter::create(['filter_name' => 'CyberZone tag']);
     }
@@ -62,6 +66,7 @@ class NewsAuthorshipTest extends BreezeTestCase
     #[DataProvider('updates')]
     public function test_update_preserves_the_original_or_null_author_and_translations(string $method, bool $legacy): void
     {
+        $this->other->syncRoles('admin');
         $blog = $this->news($legacy ? null : $this->member, 'Original title');
         $blog->translations()->create(['locale' => 'en', 'title' => 'Original English title']);
         $originalDate = $blog->dt_created->toDateTimeString();
@@ -84,8 +89,9 @@ class NewsAuthorshipTest extends BreezeTestCase
         return [['put', false], ['patch', false], ['put', true], ['patch', true]];
     }
 
-    public function test_case3_still_allows_authenticated_crud_for_another_authors_news(): void
+    public function test_admin_can_edit_and_delete_another_authors_news(): void
     {
+        $this->member->syncRoles('admin');
         $blog = $this->news($this->other, 'Other authors news');
         $this->actingAs($this->member)->get(route('blog.edit', $blog))->assertOk();
         $this->delete(route('blog.destroy', $blog))->assertRedirectToRoute('blog.index');

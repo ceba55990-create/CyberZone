@@ -9,9 +9,9 @@ use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogSelect2Test extends AuthenticatedTestCase
+class BlogSelect2Test extends BlogAdminTestCase
 {
     private Category $category;
 

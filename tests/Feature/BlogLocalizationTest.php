@@ -9,9 +9,9 @@ use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\AuthenticatedTestCase;
+use Tests\BlogAdminTestCase;
 
-class BlogLocalizationTest extends AuthenticatedTestCase
+class BlogLocalizationTest extends BlogAdminTestCase
 {
     private Blog $blog;
 
@@ -273,6 +273,8 @@ class BlogLocalizationTest extends AuthenticatedTestCase
     #[DataProvider('listPages')]
     public function test_translation_query_count_is_constant_as_the_list_grows(string $route, int $perPage): void
     {
+        // Warm authorization before comparing the one-row and full-page queries.
+        $this->get($this->url($route, ['lang' => 'en']))->assertOk();
         [$smallResponse, $smallQueries] = $this->loggedList($route);
         $this->createMoreBlogs($perPage - 1);
         [$largeResponse, $largeQueries] = $this->loggedList($route);

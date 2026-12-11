@@ -21,10 +21,14 @@ class BreezeLocalizationTest extends BreezeTestCase
 
         if ($uri === '/dashboard') {
             $this->createNewsTables();
+            $this->seed(\Database\Seeders\RbacSeeder::class);
         }
 
         if ($authenticated) {
             $this->actingAs(User::factory()->unverified()->create());
+            if ($uri === '/dashboard') {
+                auth()->user()->assignRole('author');
+            }
         }
 
         $response = $this->get($uri)->assertOk()
@@ -243,7 +247,9 @@ class BreezeLocalizationTest extends BreezeTestCase
     public function test_news_query_language_is_independent_of_breeze_locale(string $appLocale, string $newsLocale): void
     {
         app()->setLocale($appLocale);
+        $this->seed(\Database\Seeders\RbacSeeder::class);
         $this->actingAs(User::factory()->create());
+        auth()->user()->assignRole('admin');
 
         foreach ([
             '2026_11_27_000000_create_category_table.php',

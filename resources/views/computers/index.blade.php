@@ -10,9 +10,9 @@
 <section class="site-page computer-page">
     <div class="computer-header">
         <h1>Комп'ютери CyberZone</h1>
-        @auth
+        @role('admin')
         <a class="site-button" href="{{ route('computers.create') }}">Додати ПК</a>
-        @endauth
+        @endrole
     </div>
 
     @if (session('success'))
@@ -60,9 +60,9 @@
                         <td>
                             <div class="computer-row-actions">
                                 <a href="{{ route('computers.show', $computer) }}">Переглянути</a>
-                                @auth
+                                @role('admin')
                                 <a href="{{ route('computers.edit', $computer) }}">Редагувати</a>
-                                @endauth
+                                @endrole
                             </div>
                         </td>
                     </tr>
