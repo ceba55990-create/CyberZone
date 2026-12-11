@@ -1,4 +1,5 @@
 import './bootstrap';
+import Alpine from 'alpinejs';
 import $ from 'jquery';
 import select2 from 'select2';
 import dualListbox from 'bootstrap4-duallistbox';
@@ -10,6 +11,9 @@ import '../css/blog-tags.css';
 window.$ = window.jQuery = $;
 select2(window, $);
 dualListbox(window, $);
+
+window.Alpine = Alpine;
+Alpine.start();
 
 $(function () {
     $('select[data-blog-filters]').select2({

@@ -28,6 +28,7 @@ abstract class TestCase extends BaseTestCase
         }
 
         foreach ([
+            '0001_01_01_000000_create_users_table.php',
             '2026_11_09_010803_create_country_table.php',
             '2026_11_09_042646_create_computers_table.php',
             '2026_11_22_000000_create_tracker_table.php',

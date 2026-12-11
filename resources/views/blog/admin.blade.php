@@ -77,6 +77,7 @@
                                @if ($field === 'filtersCount') title="Сортувати за кількістю тегів" aria-label="Теги: сортувати за кількістю" @endif>{{ $label }}@if ($active) <span aria-hidden="true">{{ $descending ? '↓' : '↑' }}</span>@endif</a>
                         </th>
                     @endforeach
+                    <th scope="col">{{ __('Author', [], $lang) }}</th>
                     <th scope="col">Дії</th>
                 </tr>
             </thead>
@@ -96,6 +97,7 @@
                             @endforelse
                         </td>
                         <td><time datetime="{{ $blog->dt_created->toIso8601String() }}">{{ $blog->dt_created->format('d.m.Y H:i') }}</time></td>
+                        <td>{{ $blog->author?->name ?? __('Author not specified', [], $lang) }}</td>
                         <td>
                             <div class="blog-actions">
                                 <a href="{{ route('blog.show', ['blog' => $blog] + $queryParams) }}">Переглянути</a>
@@ -111,7 +113,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" role="status">
+                        <td colspan="7" role="status">
                             @if ($blogs->total() > 0)
                                 На цій сторінці новин немає.
                                 <a href="{{ route('blog.admin', \Illuminate\Support\Arr::except($queryParams, ['page'])) }}">До першої сторінки результатів</a>

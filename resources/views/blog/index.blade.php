@@ -10,8 +10,12 @@
 <section class="site-page blog-page">
     <h1>Новини CyberZone</h1>
     @include('blog._language')
+    @auth
     <p><a href="{{ route('blog.create') }}">Створити новину</a></p>
+    @endauth
+    @auth
     <p><a href="{{ route('blog.admin', $queryParams) }}">Адміністрування новин</a></p>
+    @endauth
 
     @php($filterQuery = \Illuminate\Support\Arr::except($queryParams, ['filter', 'page']))
     <nav class="blog-filter-panel" aria-label="Фільтр новин за мітками">

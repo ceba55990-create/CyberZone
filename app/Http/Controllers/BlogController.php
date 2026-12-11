@@ -28,7 +28,7 @@ class BlogController extends Controller
         $lang = $this->language($request);
         $queryParams = $this->languageQuery($request, $lang);
         $blogs = Blog::with([
-            'category', 'author',
+            'category', 'author:id,name',
             'translations' => fn ($query) => $query->where('locale', $lang),
         ])
             ->when($filterId !== null, fn ($query) => $query->whereHas(
@@ -64,7 +64,7 @@ class BlogController extends Controller
         $categories = Category::orderBy('category_name')->orderBy('category_id')->get();
         $filters = Filter::orderBy('filter_name')->orderBy('filter_id')->get();
         $blogs = $filter->apply($input + ['sort' => $sort])->with([
-            'author',
+            'author:id,name',
             'translations' => fn ($query) => $query->where('locale', $lang),
         ])
             ->paginate(10)->withQueryString()->appends($queryParams);
@@ -84,7 +84,7 @@ class BlogController extends Controller
     public function store(BlogRequest $request): RedirectResponse
     {
         $blog = DB::transaction(function () use ($request) {
-            $blog = Blog::create($request->safe()->except('filters') + ['user_id' => null]);
+            $blog = Blog::create($request->safe()->except(['filters', 'user_id']) + ['user_id' => $request->user()->getAuthIdentifier()]);
             $blog->filters()->sync($request->validated('filters', []));
 
             return $blog;
@@ -98,7 +98,7 @@ class BlogController extends Controller
         $lang = $this->language($request);
         $queryParams = $this->languageQuery($request, $lang);
         $blog->load([
-            'category', 'author', 'filters',
+            'category', 'author:id,name', 'filters',
             'translations' => fn ($query) => $query->where('locale', $lang),
         ]);
         $content = $blog->localizedContent($lang);
@@ -118,7 +118,7 @@ class BlogController extends Controller
     public function update(BlogRequest $request, Blog $blog): RedirectResponse
     {
         DB::transaction(function () use ($request, $blog) {
-            $blog->update($request->safe()->except('filters'));
+            $blog->update($request->safe()->except(['filters', 'user_id']));
             $blog->filters()->sync($request->validated('filters', []));
         });
 

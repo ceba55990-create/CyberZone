@@ -20,7 +20,6 @@ class BlogTranslationTest extends TestCase
 
         // Tests\TestCase guards SQLite :memory: before these migrations run.
         foreach ([
-            '0001_01_01_000000_create_users_table.php',
             '2026_11_27_000000_create_category_table.php',
             '2026_11_27_000001_create_blog_table.php',
             '2026_11_27_000002_create_blog_translations_table.php',
